@@ -1,0 +1,144 @@
+# Development override for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# This file overrides the production compose to enable:
+#   - Hot reload via volume mounts (source code mounted into containers)
+#   - ts-node-dev for NestJS backend services (watches .ts files, restarts on change)
+#   - Next.js dev server for the frontend
+#   - Debug ports exposed for each backend service
+#   - Infrastructure ports exposed to the host for direct access (DB clients, etc.)
+
+version: '3.9'
+
+services:
+  # ─── Frontend ───────────────────────────────────────────────────────────────
+  web:
+    build:
+      context: ./web
+      target: builder          # Use the builder stage — no standalone output needed in dev
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./web:/app             # Mount source for hot reload
+      - /app/node_modules      # Anonymous volume keeps container node_modules intact
+      - /app/.next             # Anonymous volume keeps Next.js build cache intact
+    ports:
+      - "3000:3000"
+
+  # ─── Backend Services ────────────────────────────────────────────────────────
+  auth-service:
+    build:
+      context: ./services/auth
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/auth:/app
+      - /app/node_modules
+    ports:
+      - "3001:3001"            # Expose directly for debugging / API testing
+      - "9229:9229"            # Node.js inspector (--inspect)
+
+  listing-service:
+    build:
+      context: ./services/listing
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/listing:/app
+      - /app/node_modules
+    ports:
+      - "3002:3002"
+      - "9230:9229"
+
+  media-service:
+    build:
+      context: ./services/media
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/media:/app
+      - /app/node_modules
+    ports:
+      - "3003:3003"
+      - "9231:9229"
+
+  search-service:
+    build:
+      context: ./services/search
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/search:/app
+      - /app/node_modules
+    ports:
+      - "3004:3004"
+      - "9232:9229"
+
+  review-service:
+    build:
+      context: ./services/review
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/review:/app
+      - /app/node_modules
+    ports:
+      - "3005:3005"
+      - "9233:9229"
+
+  appointment-service:
+    build:
+      context: ./services/appointment
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/appointment:/app
+      - /app/node_modules
+    ports:
+      - "3006:3006"
+      - "9234:9229"
+
+  notification-service:
+    build:
+      context: ./services/notification
+      target: builder
+    command: npm run start:dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/notification:/app
+      - /app/node_modules
+    ports:
+      - "3007:3007"
+      - "9235:9229"
+
+  # ─── Infrastructure — expose ports to host for local tooling ─────────────────
+  postgres:
+    ports:
+      - "5432:5432"            # Access with psql, TablePlus, DBeaver, etc.
+
+  redis:
+    ports:
+      - "6379:6379"            # Access with redis-cli or RedisInsight
+
+  elasticsearch:
+    ports:
+      - "9200:9200"            # Access Elasticsearch REST API directly
+
+  minio:
+    ports:
+      - "9000:9000"            # S3-compatible API
+      - "9001:9001"            # MinIO web console (http://localhost:9001)

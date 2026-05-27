@@ -1,0 +1,28 @@
+{
+  "name": "student-rental-finder",
+  "version": "1.0.0",
+  "description": "Student Rental Finder — nền tảng tìm phòng trọ dành cho sinh viên",
+  "private": true,
+  "workspaces": [
+    "web",
+    "services/auth",
+    "services/listing",
+    "services/media",
+    "services/search",
+    "services/review",
+    "services/appointment",
+    "services/notification"
+  ],
+  "scripts": {
+    "dev": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up",
+    "start": "docker-compose up",
+    "stop": "docker-compose down",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

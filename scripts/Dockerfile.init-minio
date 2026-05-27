@@ -1,0 +1,8 @@
+# Dockerfile cho MinIO init container
+# Dùng image minio/mc (MinIO Client) để tạo bucket và cấu hình policy
+FROM minio/mc:latest
+
+COPY init-minio.sh /init-minio.sh
+RUN chmod +x /init-minio.sh
+
+ENTRYPOINT ["/init-minio.sh"]
