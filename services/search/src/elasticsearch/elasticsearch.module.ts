@@ -2,8 +2,10 @@ import { Module, Global } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client } from '@elastic/elasticsearch';
 import { ElasticsearchIndexService } from './elasticsearch-index.service';
+import { ELASTICSEARCH_CLIENT } from './elasticsearch.constants';
 
-export const ELASTICSEARCH_CLIENT = 'ELASTICSEARCH_CLIENT';
+// Re-exported so existing importers keep working with the same import path.
+export { ELASTICSEARCH_CLIENT };
 
 @Global()
 @Module({

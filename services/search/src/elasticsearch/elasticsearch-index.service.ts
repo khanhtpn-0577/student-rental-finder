@@ -1,7 +1,7 @@
 import { Injectable, OnApplicationBootstrap, Logger, Inject } from '@nestjs/common';
 import { Client } from '@elastic/elasticsearch';
 import type { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
-import { ELASTICSEARCH_CLIENT } from './elasticsearch.module';
+import { ELASTICSEARCH_CLIENT } from './elasticsearch.constants';
 
 const LISTINGS_INDEX = 'listings';
 

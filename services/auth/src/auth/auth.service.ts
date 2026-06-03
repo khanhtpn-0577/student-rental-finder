@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -47,14 +48,14 @@ export class AuthService {
     // Hash password with bcrypt cost 12
     const password_hash = await bcrypt.hash(dto.password, 12);
 
-    // Create and save user with email_verified: false
+    // Email verification disabled for now — accounts are active immediately.
     const user = this.userRepository.create({
       email: dto.email,
       password_hash,
       full_name: dto.full_name,
       phone: dto.phone ?? null,
       role: dto.role,
-      email_verified: false,
+      email_verified: true,
     });
     await this.userRepository.save(user);
 
@@ -119,12 +120,13 @@ export class AuthService {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
 
-    // Check email_verified
-    if (!user.email_verified) {
-      throw new ForbiddenException(
-        'Vui lòng xác nhận email trước khi đăng nhập',
-      );
-    }
+    // Email verification disabled — login is allowed without a verified email.
+    // (Original gate kept here for reference.)
+    // if (!user.email_verified) {
+    //   throw new ForbiddenException(
+    //     'Vui lòng xác nhận email trước khi đăng nhập',
+    //   );
+    // }
 
     // Check account lock status
     const now = new Date();
@@ -325,5 +327,13 @@ export class AuthService {
     );
 
     return { access_token };
+  }
+
+  async getUserById(id: string): Promise<{ id: string; full_name: string; email: string; phone: string | null; role: string }> {
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`Không tìm thấy người dùng với id "${id}"`);
+    }
+    return { id: user.id, full_name: user.full_name, email: user.email, phone: user.phone, role: user.role };
   }
 }

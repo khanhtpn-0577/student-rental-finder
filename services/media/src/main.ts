@@ -9,7 +9,10 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
+      // Multipart uploads carry the file field alongside DTO fields; with
+      // forbidNonWhitelisted the file field would be rejected. whitelist:true
+      // still strips unknown fields, so validation stays safe.
+      forbidNonWhitelisted: false,
       transform: true,
     }),
   );
