@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { Listing, ListingStatus, RoomStatus } from './entities/listing.entity';
+import { Favorite } from './entities/favorite.entity';
 import { CreateListingDto } from './dto/create-listing.dto';
 import { UpdateListingDto } from './dto/update-listing.dto';
 import { ListingDetailResponse, toListingDetailResponse } from './dto/listing-detail.dto';
@@ -13,9 +14,59 @@ export class ListingsService {
   constructor(
     @InjectRepository(Listing)
     private readonly listingRepository: Repository<Listing>,
+    @InjectRepository(Favorite)
+    private readonly favoriteRepository: Repository<Favorite>,
     @InjectQueue('search-sync')
     private readonly searchSyncQueue: Queue,
   ) {}
+
+  /**
+   * Add a listing to a student's favorites. Idempotent.
+   */
+  async addFavorite(
+    studentId: string,
+    listingId: string,
+  ): Promise<{ favorited: boolean }> {
+    const listing = await this.listingRepository.findOne({
+      where: { id: listingId },
+    });
+    if (!listing) {
+      throw new NotFoundException(`Listing with id "${listingId}" not found`);
+    }
+
+    const existing = await this.favoriteRepository.findOne({
+      where: { student_id: studentId, listing_id: listingId },
+    });
+    if (!existing) {
+      const favorite = this.favoriteRepository.create({
+        student_id: studentId,
+        listing_id: listingId,
+      });
+      await this.favoriteRepository.save(favorite);
+    }
+    return { favorited: true };
+  }
+
+  /** Remove a listing from a student's favorites. Idempotent. */
+  async removeFavorite(
+    studentId: string,
+    listingId: string,
+  ): Promise<{ favorited: boolean }> {
+    await this.favoriteRepository.delete({
+      student_id: studentId,
+      listing_id: listingId,
+    });
+    return { favorited: false };
+  }
+
+  /** Returns the listing ids the student has favorited. */
+  async getMyFavoriteIds(studentId: string): Promise<{ listingIds: string[] }> {
+    const favorites = await this.favoriteRepository.find({
+      where: { student_id: studentId },
+      order: { created_at: 'DESC' },
+    });
+    return { listingIds: favorites.map((f) => f.listing_id) };
+  }
 
   findAll(): Promise<Listing[]> {
     return this.listingRepository.find();
@@ -51,7 +102,8 @@ export class ListingsService {
     const listing = this.listingRepository.create({
       ...dto,
       landlord_id: landlordId,
-      status: ListingStatus.PENDING,
+      // Admin approval skipped: new listings go live immediately.
+      status: ListingStatus.ACTIVE,
       expires_at: expiresAt,
     });
 
@@ -78,8 +130,9 @@ export class ListingsService {
       throw new ForbiddenException('You are not allowed to update this listing');
     }
 
-    // Apply updates from dto and reset status to PENDING (Property 10)
-    Object.assign(listing, dto, { status: ListingStatus.PENDING });
+    // Admin approval skipped: keep the listing active after edits
+    // (originally reset to PENDING per Property 10).
+    Object.assign(listing, dto, { status: ListingStatus.ACTIVE });
 
     const updatedListing = await this.listingRepository.save(listing);
 

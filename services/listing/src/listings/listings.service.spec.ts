@@ -7,6 +7,7 @@ import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import { ListingsService } from './listings.service';
 import { Listing, ListingStatus, RoomStatus } from './entities/listing.entity';
+import { Favorite } from './entities/favorite.entity';
 import { CreateListingDto } from './dto/create-listing.dto';
 
 // ---------------------------------------------------------------------------
@@ -85,12 +86,24 @@ describe('ListingsService — Property-Based Tests', () => {
     };
     mockQueue = { add: jest.fn().mockResolvedValue({}) };
 
+    const mockFavoriteRepository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      findOne: jest.fn(),
+      find: jest.fn(),
+      delete: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ListingsService,
         {
           provide: getRepositoryToken(Listing),
           useValue: mockRepository,
+        },
+        {
+          provide: getRepositoryToken(Favorite),
+          useValue: mockFavoriteRepository,
         },
         {
           provide: getQueueToken('search-sync'),

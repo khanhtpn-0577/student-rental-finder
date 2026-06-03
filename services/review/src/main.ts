@@ -9,7 +9,8 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
+      // Reviews accept multipart uploads (images/video) alongside DTO fields.
+      forbidNonWhitelisted: false,
       transform: true,
     }),
   );

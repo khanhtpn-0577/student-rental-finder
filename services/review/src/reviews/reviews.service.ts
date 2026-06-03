@@ -200,16 +200,23 @@ export class ReviewsService {
     });
     const savedReport = await this.reportRepository.save(report);
 
-    // Count distinct reporters for this review
+    // Count distinct reporters for this review. Each reporter can only report
+    // once (enforced above), so this count equals the number of distinct reporters.
     const reportCount = await this.reportRepository.count({
       where: { review_id: reviewId },
     });
 
-    // Hide review if 3 or more distinct reporters
+    // Keep the denormalized report_count on the review consistent with the
+    // actual number of reports.
+    review.report_count = reportCount;
+
+    // Hide review (move to moderation queue) once 3 or more distinct reporters
+    // have flagged it.
     if (reportCount >= 3) {
       review.is_hidden = true;
-      await this.reviewRepository.save(review);
     }
+
+    await this.reviewRepository.save(review);
 
     return savedReport;
   }

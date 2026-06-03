@@ -64,4 +64,11 @@ export class AuthController {
   resetPassword(@Body() dto: ResetPasswordDto): Promise<{ message: string }> {
     return this.authService.resetPassword(dto);
   }
+
+  /** Internal endpoint — used by other services to look up a user by ID. */
+  @Get('users/:id')
+  @HttpCode(HttpStatus.OK)
+  getUserById(@Param('id') id: string): Promise<{ id: string; full_name: string; email: string; phone: string | null; role: string }> {
+    return this.authService.getUserById(id);
+  }
 }

@@ -37,6 +37,34 @@ export class ListingsController {
     return this.listingsService.findMyListings(user.id);
   }
 
+  @Get('favorites/mine')
+  @UseGuards(JwtAuthGuard)
+  getMyFavorites(
+    @CurrentUser() user: { id: string; email: string; role: string },
+  ): Promise<{ listingIds: string[] }> {
+    return this.listingsService.getMyFavoriteIds(user.id);
+  }
+
+  @Post(':id/favorite')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  addFavorite(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; email: string; role: string },
+  ): Promise<{ favorited: boolean }> {
+    return this.listingsService.addFavorite(user.id, id);
+  }
+
+  @Delete(':id/favorite')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  removeFavorite(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string; email: string; role: string },
+  ): Promise<{ favorited: boolean }> {
+    return this.listingsService.removeFavorite(user.id, id);
+  }
+
   @Get(':id/stats')
   @UseGuards(JwtAuthGuard)
   getStats(

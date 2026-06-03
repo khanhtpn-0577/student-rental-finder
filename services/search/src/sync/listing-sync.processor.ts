@@ -52,7 +52,11 @@ function toEsDocument(listing: ListingPayload): Record<string, any> {
   if (Array.isArray(listing.amenities)) {
     amenities = listing.amenities as string[];
   } else if (listing.amenities && typeof listing.amenities === 'object') {
-    amenities = Object.values(listing.amenities) as string[];
+    // amenities is stored as { air_conditioner: true, washing_machine: false, ... }
+    // Extract only the keys that are truthy (i.e. the amenity is present)
+    amenities = Object.entries(listing.amenities as Record<string, any>)
+      .filter(([, v]) => Boolean(v))
+      .map(([k]) => k);
   }
 
   const doc: Record<string, any> = {

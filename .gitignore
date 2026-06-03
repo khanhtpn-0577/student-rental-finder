@@ -185,3 +185,42 @@ temp/
 *.tmp
 *.bak
 *.orig
+
+
+# ======================
+# PROJECT-SPECIFIC
+# ======================
+
+# Docker volumes & data
+minio_data/
+postgres_data/
+redis_data/
+elasticsearch_data/
+
+# MinIO local data
+.minio/
+
+# Uploaded media (local dev)
+uploads/
+media/
+
+# NestJS compiled output (per-service)
+services/*/dist/
+services/*/node_modules/
+web/.next/
+web/node_modules/
+
+# Test artifacts
+services/*/coverage/
+web/coverage/
+
+# Kiro spec generated files (keep specs, ignore generated)
+.kiro/sessions/
+
+# Docker override for local dev
+docker-compose.override.yml
+
+# npm lockfiles (project uses npm workspaces without per-service lockfiles)
+package-lock.json
+services/*/package-lock.json
+web/package-lock.json

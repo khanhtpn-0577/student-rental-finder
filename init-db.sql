@@ -224,6 +224,25 @@ CREATE TABLE IF NOT EXISTS review_reports (
 CREATE INDEX IF NOT EXISTS idx_review_reports_review_id ON review_reports (review_id);
 
 -- =============================================================================
+-- TABLE: review_media
+-- Lưu ảnh/video đính kèm theo đánh giá
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS review_media (
+    id                  UUID                PRIMARY KEY DEFAULT uuid_generate_v4(),
+    review_id           UUID                NOT NULL REFERENCES reviews (id) ON DELETE CASCADE,
+    type                VARCHAR(10)         NOT NULL CHECK (type IN ('image', 'video')),
+    original_url        TEXT                NOT NULL,
+    thumbnail_url       TEXT,
+    medium_url          TEXT,
+    sort_order          INTEGER             NOT NULL DEFAULT 0,
+    file_size_bytes     BIGINT,
+    duration_seconds    INTEGER,
+    created_at          TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_review_media_review_id ON review_media (review_id);
+
+-- =============================================================================
 -- TABLE: appointments
 -- Lưu lịch hẹn xem trọ giữa sinh viên và chủ trọ
 -- =============================================================================
